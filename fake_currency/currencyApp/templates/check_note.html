@@ -1,27 +1,105 @@
 {% extends 'header_footer_user.html' %}
+
 {% block content %}
 
-   <div class="form-41-mian section-gap mt-5">
-        <div class="container">
-          <div class="d-grid align-form-map">
-            <div class="form-inner-cont">
-              <form action="/check_note/" method="post" enctype="multipart/form-data" class="signin-form">
-                {% csrf_token %}
+<div class="form-41-mian section-gap mt-5">
 
-                <div class="form-input">
-                  <label for="w3lName">Choose Note</label>
-                  <input type="file" name="note"  placeholder="" required/>
-                </div>
-                
-                  
-                <div class="form-submit text-right">
-                    <button type="submit" class="btn btn-style btn-primary">Check Now</button>
-                  </div>
-              </form>
+    <div class="container">
+
+        <div class="d-grid align-form-map">
+
+            <div class="form-inner-cont">
+
+                {% if error %}
+
+                    <div class="alert alert-danger"
+                         role="alert">
+
+                        <strong>Detection Failed!</strong>
+
+                        <br>
+
+                        {{ error }}
+
+                    </div>
+
+                {% endif %}
+
+
+                <form action="/check_note/"
+                      method="post"
+                      enctype="multipart/form-data"
+                      class="signin-form">
+
+                    {% csrf_token %}
+
+
+                    <!-- DENOMINATION -->
+
+                    <div class="form-input">
+
+                        <label>
+                            Choose Currency
+                        </label>
+
+                        <select name="denomination"
+                                class="form-control"
+                                required>
+
+                            <option value="">
+                                -- Select Denomination --
+                            </option>
+
+                            <option value="500">
+                                ₹500
+                            </option>
+
+                            <option value="2000">
+                                ₹2000
+                            </option>
+
+                        </select>
+
+                    </div>
+
+
+                    <!-- IMAGE -->
+
+                    <div class="form-input mt-3">
+
+                        <label for="w3lName">
+                            Choose Note
+                        </label>
+
+                        <input type="file"
+                               name="note"
+                               accept=".jpg,.jpeg,.png,image/jpeg,image/png"
+                               required>
+
+                    </div>
+
+
+                    <!-- BUTTON -->
+
+                    <div class="form-submit text-right">
+
+                        <button type="submit"
+                                class="btn btn-style btn-primary">
+
+                            Check Now
+
+                        </button>
+
+                    </div>
+
+                </form>
+
             </div>
-           
-          </div>
+
         </div>
-      </div>
+
+    </div>
+
+</div>
 
 {% endblock %}

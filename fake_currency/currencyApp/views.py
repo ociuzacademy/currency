@@ -157,47 +157,271 @@ def edit_profile_user(request):
             ii=request.session['id']
             var=Tbl_User.objects.all().filter(id=ii)
             return render(request,'edit_profile_user.html',{'var':var})
+        
 from django.core.files.storage import FileSystemStorage
 
-from django.core.files.storage import FileSystemStorage
-import random
-
+from ml_models.currency_detector.detector import detect_currency
 def check_note(request):
-    if request.session.has_key('id'):
 
-        if request.method == "POST":
+    if not request.session.has_key('id'):
 
-            ii = request.session['id']
+        return render(
+            request,
+            'check_note.html'
+        )
 
-            note = request.FILES["note"]
+    if request.method == "POST":
 
-            fs = FileSystemStorage()
+        ii = request.session['id']
 
-            path = "currency/%s" % note.name
+        # --------------------------------------------------
+        # CHECK IMAGE
+        # --------------------------------------------------
 
-            filename = fs.save(path, note)
+        if "note" not in request.FILES:
 
-            qid = Tbl_User.objects.get(id=ii)
-
-            # Temporary prediction
-            result = random.choice([
-                "Genuine",
-                "Counterfeit"
-            ])
-
-            Tbl_Currency.objects.create(
-                user_id=qid,
-                name=note.name,
-                image=filename,
-                result=result
+            return render(
+                request,
+                'check_note.html',
+                {
+                    'error':
+                        'Please select a currency image.'
+                }
             )
 
-            return HttpResponseRedirect('/list_note/')
+        note = request.FILES["note"]
 
-        return render(request,'check_note.html')
+        # --------------------------------------------------
+        # GET DENOMINATION
+        # --------------------------------------------------
 
-    return render(request,'check_note.html')
+        denomination = request.POST.get(
+            'denomination'
+        )
 
+        if denomination not in [
+            '500',
+            '2000'
+        ]:
+
+            return render(
+                request,
+                'check_note.html',
+                {
+                    'error':
+                        'Please select a valid currency denomination.'
+                }
+            )
+
+        # --------------------------------------------------
+        # CHECK FILE TYPE
+        # --------------------------------------------------
+
+        allowed_types = [
+            'image/jpeg',
+            'image/jpg',
+            'image/png'
+        ]
+
+        if note.content_type not in allowed_types:
+
+            return render(
+                request,
+                'check_note.html',
+                {
+                    'error':
+                        'Invalid image format. '
+                        'Please upload a JPG or PNG image.'
+                }
+            )
+
+        # --------------------------------------------------
+        # CHECK FILE SIZE
+        # --------------------------------------------------
+
+        max_size = 10 * 1024 * 1024
+
+        if note.size > max_size:
+
+            return render(
+                request,
+                'check_note.html',
+                {
+                    'error':
+                        'Image size must be less than 10 MB.'
+                }
+            )
+
+        # --------------------------------------------------
+        # AI / ML DETECTION
+        # --------------------------------------------------
+
+        try:
+
+            note.seek(0)
+
+            detection_result = detect_currency(
+                note,
+                int(denomination)
+            )
+
+            result = detection_result[
+                "result"
+            ]
+
+        except NotImplementedError:
+
+            return render(
+                request,
+                'check_note.html',
+                {
+                    'error':
+                        f'₹{denomination} detection is '
+                        'not configured yet.'
+                }
+            )
+
+        except Exception as e:
+
+            print(
+                "Currency Detection Error:",
+                str(e)
+            )
+
+            return render(
+                request,
+                'check_note.html',
+                {
+                    'error':
+                        'Unable to process this currency '
+                        'image. Please upload a clear image '
+                        'of the selected note and try again.'
+                }
+            )
+
+        # --------------------------------------------------
+        # RESET FILE POINTER
+        # --------------------------------------------------
+
+        note.seek(0)
+
+        # --------------------------------------------------
+        # SAVE IMAGE
+        # --------------------------------------------------
+
+        fs = FileSystemStorage()
+
+        path = (
+            "currency/%s"
+            % note.name
+        )
+
+        filename = fs.save(
+            path,
+            note
+        )
+
+        # --------------------------------------------------
+        # GET USER
+        # --------------------------------------------------
+
+        qid = Tbl_User.objects.get(
+            id=ii
+        )
+
+        # --------------------------------------------------
+        # SAVE RESULT
+        # --------------------------------------------------
+
+        Tbl_Currency.objects.create(
+            user_id=qid,
+            name=note.name,
+            image=filename,
+            result=result
+        )
+
+        # --------------------------------------------------
+        # DEBUG INFORMATION
+        # --------------------------------------------------
+
+        print(
+            "================================"
+        )
+
+        print(
+            "Currency Detection"
+        )
+
+        print(
+            "Denomination:",
+            denomination
+        )
+
+        print(
+            "Result:",
+            detection_result["result"]
+        )
+
+        print(
+            "Passed:",
+            detection_result[
+                "passed_features"
+            ],
+            "/",
+            detection_result[
+                "total_features"
+            ]
+        )
+
+        print(
+            "Verification:",
+            detection_result[
+                "verification_percentage"
+            ],
+            "%"
+        )
+
+        print(
+            "================================"
+        )
+
+        # --------------------------------------------------
+        # REDIRECT
+        # --------------------------------------------------
+
+        return HttpResponseRedirect(
+            '/list_note/'
+        )
+
+    return render(
+        request,
+        'check_note.html'
+    )
+
+
+def list_note(request):
+
+    if not request.session.has_key('id'):
+
+        return HttpResponseRedirect(
+            '/login/'
+        )
+
+    ii = request.session['id']
+
+    var = Tbl_Currency.objects.filter(
+        user_id=ii
+    ).order_by(
+        '-id'
+    )
+
+    return render(
+        request,
+        'list_note.html',
+        {
+            'var': var
+        }
+    )
 def list_note(request):
 
     if not request.session.has_key('id'):
