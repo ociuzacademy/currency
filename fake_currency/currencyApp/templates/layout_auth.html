@@ -1,0 +1,50 @@
+{% extends 'layout_public.html' %}
+{% comment %}Two-column layout for sign in / sign up pages. Errors are shown inline, not as toasts.{% endcomment %}
+{% block messages %}{% endblock %}
+{% block footer %}{% endblock %}
+
+{% block main %}
+<section class="auth">
+  <div class="auth-side">
+    {% block side %}
+    <span class="eyebrow"><i class="fa-solid fa-shield-halved"></i> MoneyChecker</span>
+    <h1>Check any note in seconds.</h1>
+    <p>Upload a photo of a ₹500 or ₹2000 note and get an instant Genuine or Counterfeit verdict.</p>
+    <ul class="auth-points">
+      <li><i class="fa-solid fa-magnifying-glass-dollar"></i> Security-feature based detection</li>
+      <li><i class="fa-solid fa-clock-rotate-left"></i> History of every note you checked</li>
+      <li><i class="fa-solid fa-right-left"></i> Live currency converter</li>
+      <li><i class="fa-solid fa-building-shield"></i> Suspicious notes visible to police</li>
+    </ul>
+    {% endblock %}
+  </div>
+  <div class="auth-main">
+    <div class="form-card">
+      {% if error %}
+        <div class="alert alert-error" role="alert"><i class="fa-solid fa-circle-exclamation"></i><span>{{ error }}</span></div>
+      {% endif %}
+      {% if success %}
+        <div class="alert alert-success"><i class="fa-solid fa-circle-check"></i><span>{{ success }}</span></div>
+      {% endif %}
+      {% if info %}
+        <div class="alert alert-info"><i class="fa-solid fa-circle-info"></i><span>{{ info }}</span></div>
+      {% endif %}
+      {% block form %}{% endblock %}
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  document.querySelectorAll('[data-toggle-password]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var input = document.getElementById(b.getAttribute('data-toggle-password'));
+      var show = input.type === 'password';
+      input.type = show ? 'text' : 'password';
+      b.innerHTML = show ? '<i class="fa-regular fa-eye-slash"></i>' : '<i class="fa-regular fa-eye"></i>';
+      b.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
+    });
+  });
+</script>
+{% endblock %}

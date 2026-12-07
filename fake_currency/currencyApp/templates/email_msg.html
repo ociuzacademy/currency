@@ -1,18 +1,15 @@
-{% autoescape off %}
-Dear {{user}},
+{% autoescape off %}Dear {{ user }},
 
-Welcome to MoneyChecker!
+Welcome to MoneyChecker, the fake currency detection and reporting system.
 
+Your login details:
+  Email    : {{ user }}
+  Password : {{ psw }}
 
-Your 'MoneyChecker' login credentials are:
-User Name  : {{user}}
-Password    : {{psw}}
+Sign in to upload a photo of a ₹500 or ₹2000 note and get an instant Genuine / Counterfeit result.
 
-Kindly keep these information confidential with you.
+Please keep these details confidential.
 
-With Regards,
-
+Regards,
 MoneyChecker Team
-
 {% endautoescape %}
-

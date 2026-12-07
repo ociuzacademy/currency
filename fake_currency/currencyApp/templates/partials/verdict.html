@@ -1,0 +1,33 @@
+{% comment %}
+  Verdict card for one Tbl_Currency record.
+  Context: currency (required), show_owner (optional, shows uploader details)
+{% endcomment %}
+<div class="card verdict-card {% if currency.result == 'Genuine' %}verdict-ok{% elif currency.result == 'Counterfeit' or currency.result == 'Fake' %}verdict-bad{% else %}verdict-neutral{% endif %}">
+  {% if currency.result == "Genuine" %}
+    <div class="verdict-icon"><i class="fa-solid fa-circle-check"></i></div>
+    <span class="kicker">Detection result</span>
+    <h2>Genuine note</h2>
+    <p>The uploaded image passed the security-feature checks for this denomination.</p>
+  {% elif currency.result == "Counterfeit" or currency.result == "Fake" %}
+    <div class="verdict-icon"><i class="fa-solid fa-triangle-exclamation"></i></div>
+    <span class="kicker">Detection result</span>
+    <h2>Possible counterfeit</h2>
+    <p>The note failed too many security-feature checks. Do not accept or circulate it, and report it to the police.</p>
+  {% else %}
+    <div class="verdict-icon"><i class="fa-solid fa-circle-question"></i></div>
+    <span class="kicker">Detection result</span>
+    <h2>{{ currency.result|default:"Not checked" }}</h2>
+    <p>No conclusive result is stored for this note.</p>
+  {% endif %}
+
+  <ul class="detail-list mt-3">
+    <li><span>Record ID</span><span>#{{ currency.id }}</span></li>
+    {% if currency.name %}<li><span>File</span><span>{{ currency.name }}</span></li>{% endif %}
+    {% if show_owner and currency.user_id %}
+      <li><span>Uploaded by</span><span>{{ currency.user_id.name }}</span></li>
+      <li><span>Email</span><span>{{ currency.user_id.email }}</span></li>
+      <li><span>Phone</span><span>{{ currency.user_id.phone }}</span></li>
+      <li><span>Place</span><span>{{ currency.user_id.place }}</span></li>
+    {% endif %}
+  </ul>
+</div>

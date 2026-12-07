@@ -1,0 +1,42 @@
+{% comment %}
+  All currency checks. Context: var (Tbl_Currency queryset), more_url (detail page URL, gets ?id=)
+{% endcomment %}
+<div class="card">
+  <div class="card-head">
+    <h2>Currency checks <span class="count-pill">{{ var|length }}</span></h2>
+  </div>
+  {% if var %}
+  <div class="table-wrap">
+    <table class="table">
+      <thead>
+        <tr><th>#</th><th>Note</th><th>Uploaded by</th><th>Contact</th><th>Result</th><th class="actions">Details</th></tr>
+      </thead>
+      <tbody>
+        {% for x in var %}
+        <tr>
+          <td class="num">{{ forloop.counter }}</td>
+          <td>{% if x.image %}<a href="{{ x.image.url }}" target="_blank" rel="noopener"><img class="thumb" src="{{ x.image.url }}" alt="Note #{{ x.id }}"></a>{% else %}<span class="cell-sub">No image</span>{% endif %}</td>
+          {% if x.user_id %}
+          <td>
+            <div class="cell-title">{{ x.user_id.name }}</div>
+            <div class="cell-sub">{{ x.user_id.place }}</div>
+          </td>
+          <td>
+            <div>{{ x.user_id.email }}</div>
+            <div class="cell-sub">{{ x.user_id.phone }}</div>
+          </td>
+          {% else %}
+          <td><span class="cell-sub">Unknown user</span></td>
+          <td><span class="cell-sub">—</span></td>
+          {% endif %}
+          <td>{% include 'partials/result_badge.html' with result=x.result %}</td>
+          <td class="actions"><a href="{{ more_url }}?id={{ x.id }}" class="btn btn-outline btn-sm">View <i class="fa-solid fa-arrow-right"></i></a></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty"><i class="fa-regular fa-folder-open"></i><p>No notes have been checked yet.</p></div>
+  {% endif %}
+</div>

@@ -1,105 +1,88 @@
 {% extends 'header_footer_user.html' %}
+{% block title %}Check a note{% endblock %}
+{% block messages %}{% endblock %}
+{% block page_title %}Check a currency note{% endblock %}
+{% block page_subtitle %}<p>Choose the denomination and upload a clear photo of the note.</p>{% endblock %}
 
 {% block content %}
+<div class="card form-card" style="max-width: 620px;">
+  <div class="card-body">
+    {% if error %}
+      <div class="alert alert-error" role="alert">
+        <i class="fa-solid fa-circle-exclamation"></i>
+        <span><strong>Detection failed.</strong> {{ error }}</span>
+      </div>
+    {% endif %}
 
-<div class="form-41-mian section-gap mt-5">
+    <form action="/check_note/" method="post" enctype="multipart/form-data" data-check-form>
+      {% csrf_token %}
 
-    <div class="container">
-
-        <div class="d-grid align-form-map">
-
-            <div class="form-inner-cont">
-
-                {% if error %}
-
-                    <div class="alert alert-danger"
-                         role="alert">
-
-                        <strong>Detection Failed!</strong>
-
-                        <br>
-
-                        {{ error }}
-
-                    </div>
-
-                {% endif %}
-
-
-                <form action="/check_note/"
-                      method="post"
-                      enctype="multipart/form-data"
-                      class="signin-form">
-
-                    {% csrf_token %}
-
-
-                    <!-- DENOMINATION -->
-
-                    <div class="form-input">
-
-                        <label>
-                            Choose Currency
-                        </label>
-
-                        <select name="denomination"
-                                class="form-control"
-                                required>
-
-                            <option value="">
-                                -- Select Denomination --
-                            </option>
-
-                            <option value="500">
-                                ₹500
-                            </option>
-
-                            <option value="2000">
-                                ₹2000
-                            </option>
-
-                        </select>
-
-                    </div>
-
-
-                    <!-- IMAGE -->
-
-                    <div class="form-input mt-3">
-
-                        <label for="w3lName">
-                            Choose Note
-                        </label>
-
-                        <input type="file"
-                               name="note"
-                               accept=".jpg,.jpeg,.png,image/jpeg,image/png"
-                               required>
-
-                    </div>
-
-
-                    <!-- BUTTON -->
-
-                    <div class="form-submit text-right">
-
-                        <button type="submit"
-                                class="btn btn-style btn-primary">
-
-                            Check Now
-
-                        </button>
-
-                    </div>
-
-                </form>
-
-            </div>
-
+      <div class="form-group">
+        <span class="label">Denomination</span>
+        <div class="choice-group" role="radiogroup" aria-label="Denomination">
+          <label class="choice">
+            <input type="radio" name="denomination" value="500" required>
+            <span><strong>₹500</strong><small>Five hundred</small></span>
+          </label>
+          <label class="choice">
+            <input type="radio" name="denomination" value="2000" required>
+            <span><strong>₹2000</strong><small>Two thousand</small></span>
+          </label>
         </div>
+      </div>
 
-    </div>
+      <div class="form-group">
+        <span class="label">Note image</span>
+        <label class="dropzone" data-dropzone>
+          <input type="file" name="note" accept=".jpg,.jpeg,.png,image/jpeg,image/png" required data-file>
+          <i class="fa-solid fa-cloud-arrow-up"></i>
+          <strong data-file-label>Click to upload or drag the image here</strong>
+          <small>JPG or PNG, up to 10 MB</small>
+        </label>
+      </div>
 
+      <button type="submit" class="btn btn-primary btn-block" data-submit>
+        <i class="fa-solid fa-magnifying-glass-dollar"></i> Check now
+      </button>
+    </form>
+  </div>
 </div>
+{% endblock %}
 
+{% block scripts %}
+<script>
+  (function () {
+    var zone = document.querySelector('[data-dropzone]');
+    var input = document.querySelector('[data-file]');
+    var label = document.querySelector('[data-file-label]');
+    var form = document.querySelector('[data-check-form]');
+    var submit = document.querySelector('[data-submit]');
+
+    function show(file) {
+      if (!file) return;
+      label.textContent = file.name;
+      var old = zone.querySelector('img.preview');
+      if (old) old.remove();
+      if (file.type.indexOf('image/') === 0) {
+        var img = document.createElement('img');
+        img.className = 'preview';
+        img.alt = 'Selected note';
+        img.src = URL.createObjectURL(file);
+        zone.insertBefore(img, label);
+        zone.querySelector('i').style.display = 'none';
+      }
+    }
+    input.addEventListener('change', function () { show(input.files[0]); });
+    ['dragenter', 'dragover'].forEach(function (e) {
+      zone.addEventListener(e, function () { zone.classList.add('drag'); });
+    });
+    ['dragleave', 'drop'].forEach(function (e) {
+      zone.addEventListener(e, function () { zone.classList.remove('drag'); });
+    });
+    form.addEventListener('submit', function () {
+      submit.disabled = true;
+      submit.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Analysing note…';
+    });
+  })();
+</script>
 {% endblock %}

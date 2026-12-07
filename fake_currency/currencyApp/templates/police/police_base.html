@@ -1,0 +1,10 @@
+{% extends 'base.html' %}
+{% comment %}Layout for police officers.{% endcomment %}
+{% block home_url %}/police_home/{% endblock %}
+{% block role_tag %}<span class="role-tag">Police</span>{% endblock %}
+{% block nav %}
+  <li><a href="/police_home/" class="{% if request.path == '/police_home/' or request.path == '/login/' %}active{% endif %}"><i class="fa-solid fa-gauge"></i> Dashboard</a></li>
+  <li><a href="/police_curdetails/" class="{% if request.path == '/police_curdetails/' or request.path == '/police_curmore/' %}active{% endif %}"><i class="fa-solid fa-money-bill-wave"></i> Currency reports</a></li>
+  <li><a href="/police_prof/" class="{% if request.path == '/police_prof/' %}active{% endif %}"><i class="fa-regular fa-id-badge"></i> Profile</a></li>
+  <li><a href="/logout/" class="btn btn-ghost-light btn-sm"><i class="fa-solid fa-arrow-right-from-bracket"></i> Logout</a></li>
+{% endblock %}

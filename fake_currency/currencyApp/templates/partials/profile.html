@@ -1,0 +1,77 @@
+{% comment %}
+  Profile page body.
+  Context: var (queryset with one user), action (form URL; omit for read-only)
+{% endcomment %}
+{% for x in var %}
+<div class="profile-layout">
+  <div class="card profile-card">
+    <div class="avatar">{{ x.name|first|upper|default:"?" }}</div>
+    <h2>{{ x.name }}</h2>
+    <div class="cell-sub">{{ x.email }}</div>
+    <ul class="detail-list">
+      <li><span>Phone</span><span>{{ x.phone|default:"—" }}</span></li>
+      <li><span>Place</span><span>{{ x.place|default:"—" }}</span></li>
+      <li><span>Account type</span><span>{{ x.user_type|capfirst }}</span></li>
+      {% if x.img %}<li><span>ID card</span><span><a href="{{ x.img.url }}" target="_blank" rel="noopener">View <i class="fa-solid fa-up-right-from-square"></i></a></span></li>{% endif %}
+    </ul>
+  </div>
+
+  <div class="card">
+    <div class="card-head">
+      <h2>{% if action %}Edit profile{% else %}Account details{% endif %}</h2>
+    </div>
+    <div class="card-body">
+      {% if action %}
+      <form method="POST" action="{{ action }}">
+        {% csrf_token %}
+        <div class="form-group">
+          <label for="p-name">Name</label>
+          <input type="text" id="p-name" name="name" class="form-control" value="{{ x.name }}" required>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="p-email">Email</label>
+            <input type="email" id="p-email" name="email" class="form-control" value="{{ x.email }}" required>
+          </div>
+          <div class="form-group">
+            <label for="p-phone">Phone</label>
+            <input type="tel" id="p-phone" name="phone" class="form-control" value="{{ x.phone }}" maxlength="10" required>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="p-password">Password</label>
+          <div class="input-icon">
+            <input type="password" id="p-password" name="password" class="form-control" value="{{ x.password }}" autocomplete="new-password" required>
+            <button type="button" data-toggle-password="p-password" aria-label="Show password"><i class="fa-regular fa-eye"></i></button>
+          </div>
+          <p class="form-hint">Keep your current password or type a new one.</p>
+        </div>
+        <div class="flex" style="justify-content: flex-end;">
+          <button type="submit" class="btn btn-primary"><i class="fa-solid fa-floppy-disk"></i> Save changes</button>
+        </div>
+      </form>
+      {% else %}
+      <ul class="detail-list">
+        <li><span>Name</span><span>{{ x.name }}</span></li>
+        <li><span>Email</span><span>{{ x.email }}</span></li>
+        <li><span>Phone</span><span>{{ x.phone }}</span></li>
+        <li><span>Place</span><span>{{ x.place }}</span></li>
+      </ul>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% empty %}
+<div class="card"><div class="empty"><i class="fa-regular fa-user"></i><p>Profile not found. Please sign in again.</p><a href="/login/" class="btn btn-primary">Sign in</a></div></div>
+{% endfor %}
+
+<script>
+  document.querySelectorAll('[data-toggle-password]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var input = document.getElementById(b.getAttribute('data-toggle-password'));
+      var show = input.type === 'password';
+      input.type = show ? 'text' : 'password';
+      b.innerHTML = show ? '<i class="fa-regular fa-eye-slash"></i>' : '<i class="fa-regular fa-eye"></i>';
+    });
+  });
+</script>

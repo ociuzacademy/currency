@@ -1,0 +1,17 @@
+{% comment %}Context: currency, back_url{% endcomment %}
+<div class="result-layout">
+  <div class="card note-image">
+    {% if currency.image %}
+      <a href="{{ currency.image.url }}" target="_blank" rel="noopener"><img src="{{ currency.image.url }}" alt="Uploaded note"></a>
+    {% else %}
+      <div class="empty"><i class="fa-regular fa-image"></i><p>Image not available.</p></div>
+    {% endif %}
+  </div>
+  <div>
+    {% include 'partials/verdict.html' with show_owner=True %}
+    <div class="flex mt-2">
+      <a href="{{ back_url }}" class="btn btn-outline"><i class="fa-solid fa-arrow-left"></i> Back to all checks</a>
+      {% if currency.user_id.email %}<a href="mailto:{{ currency.user_id.email }}" class="btn btn-primary"><i class="fa-regular fa-envelope"></i> Email uploader</a>{% endif %}
+    </div>
+  </div>
+</div>

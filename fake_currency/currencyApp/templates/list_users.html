@@ -1,98 +1,37 @@
 {% extends 'header_footer.html' %}
+{% block title %}Users{% endblock %}
+{% block page_title %}Registered users{% endblock %}
+{% block page_subtitle %}<p>Everyone who has signed up to check notes.</p>{% endblock %}
+
 {% block content %}
-
-	
-
-	  <style type="text/css">
-		#customers {
-		  font-family: Arial, Helvetica, sans-serif;
-		  border-collapse: collapse;
-		  width: 80%;
-		  margin-left: auto;
-    	  margin-right: auto;
-    	  margin-bottom: 100px;
-    	  margin-top: 	auto;
-    	  border: 10px;
-		}
-
-		#customers td, #customers th {
-		  border: 1px solid #ddd;
-		  padding: 8px;
-		}
-
-		#customers tr:nth-child(even){background-color: #f2f2f2;color: black;}
-
-		#customers tr:nth-child(odd){background-color: #ddd;color: black;}
-
-		#customers th {
-		  padding-top: 12px;
-		  padding-bottom: 12px;
-		  text-align: left;
-		  background-color: black;
-		  color: white;
-		}
-
-	</style>
-	<div class="candidate_cv">
-	<div class="services" id="services">
-		<div class="container">
-			<div class="tittle_head_w3ls">
-				<br>
-				<h3 class="tittle"><center>Users List</center></h3><br><br>
-			</div>
-			<div class="inner_sec_grids_info_w3ls">
-					<table id="customers" cellpadding="0" cellspacing="0" border="10">
-		<thead>		
-		<tr>
-		<th style="text-align: center;" >Sl no</th>
-		<th style="text-align: center;" > Name</th>
-		<th style="text-align: center;"> Email</th>
-		<th style="text-align: center;"> Phone</th>
-		<th style="text-align: center;" >Place</th>
-		<th style="text-align: center;" >Remove</th>
-	</tr>
-         </thead>
-         <tbody>
-{% for x in var %}
-
-	<tr>
-		<td style="text-align: center;" >{{forloop.counter}}</td>
-
-		<td style="text-align: center;" >{{x.name}}</td>
-		<td style="text-align: center;" >{{x.email}}</td>
-		<td style="text-align: center;" >{{x.phone}}</td>
-		<td style="text-align: center;" >{{x.place}}</td>
-		<td style="text-align: center;" ><a href="/remove_user/?id={{x.id}}"><button>Remove</button></a></td>
-		
-	</tr>
-
-		{% endfor %}
-            </tbody>
-	
-
-	</table>
-		
-				</div>
-		
-				<div class="clearfix"> </div>
-			</div>
-		</div>
-	</div></div>
- {% if error %}
-<script type="text/javascript">
-  swal("Error!", "{{error}}", "error");
-</script>
-{% endif %}
-
-{% if success %}
-<script type="text/javascript">
-  swal("Congrats!", "{{success}}", "success");
-</script>
-{% endif %}
-
-{% if info %}
-<script type="text/javascript">
-  swal("Information!", "{{info}}", "info");
-</script>
-{% endif %}
+<div class="card">
+  <div class="card-head">
+    <h2>Users <span class="count-pill">{{ var|length }}</span></h2>
+  </div>
+  {% if var %}
+  <div class="table-wrap">
+    <table class="table">
+      <thead>
+        <tr><th>#</th><th>Name</th><th>Email</th><th>Phone</th><th>Place</th><th class="actions">Action</th></tr>
+      </thead>
+      <tbody>
+        {% for x in var %}
+        <tr>
+          <td class="num">{{ forloop.counter }}</td>
+          <td class="cell-title">{{ x.name }}</td>
+          <td><a href="mailto:{{ x.email }}">{{ x.email }}</a></td>
+          <td>{{ x.phone }}</td>
+          <td>{{ x.place|default:"—" }}</td>
+          <td class="actions">
+            <a href="/remove_user/?id={{ x.id }}" class="btn btn-danger btn-sm" data-confirm="Remove {{ x.name }}? Their currency checks will also be deleted."><i class="fa-regular fa-trash-can"></i> Remove</a>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty"><i class="fa-solid fa-users-slash"></i><p>No users have registered yet.</p></div>
+  {% endif %}
+</div>
 {% endblock %}

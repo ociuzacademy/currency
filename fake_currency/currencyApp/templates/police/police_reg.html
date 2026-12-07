@@ -1,51 +1,55 @@
-{% extends 'register.html' %}
-{% block content %}
+{% extends 'layout_auth.html' %}
+{% block title %}Police sign up{% endblock %}
 
- <div class="form-41-mian section-gap mt-5">
-        <div class="container">
-          <div class="d-grid align-form-map">
-            <div class="form-inner-cont">
-              <form action="/police_reg/" method="post" class="signin-form" enctype="multipart/form-data">
-                {% csrf_token %}
+{% block side %}
+<span class="eyebrow"><i class="fa-solid fa-building-shield"></i> Police access</span>
+<h1>Review counterfeit reports.</h1>
+<p>Registered officers can see every note checked on MoneyChecker, with the result and the uploader's contact details.</p>
+<ul class="auth-points">
+  <li><i class="fa-solid fa-list-check"></i> All currency checks in one list</li>
+  <li><i class="fa-solid fa-user"></i> Uploader name, email, phone and place</li>
+  <li><i class="fa-solid fa-id-card"></i> ID card required for registration</li>
+</ul>
+{% endblock %}
 
-                <div class="form-input">
-                  <label for="w3lName">Name</label>
-                  <input type="text" name="name" id="w3lName" placeholder="" required/>
-                </div>
-                <div class="form-input">
-                  <label for="w3lName">ID CARD</label>
-                  <input type="file" name="idcard" id="w31Name" required/>
-                </div>
-
-
-                 <div class="form-input">
-                  <label for="w3lName">Email</label>
-                  <input type="text" name="email" id="w3lName" placeholder="" required/>
-                </div>
-                 <div class="form-input">
-                  <label for="w3lName">Password</label>
-                  <input type="text" name="psw" id="w3lName" placeholder="" required />
-                  
-                </div>
-                 <div class="form-input">
-                  <label for="w3lName">Phone no:</label>
-                 <input type="text" name="phone" id="w3lName" maxlength="10" placeholder="" required />
-               </div>
-
-                
-                 <div class="form-input">
-                  <label for="w3lName">Place</label>
-                  <input type="text" name="place" id="w3lName" placeholder="" required/>
-                </div>
-                 
-                <div class="form-submit text-right">
-                    <button type="submit" class="btn btn-style btn-primary">Register Here</button>
-                  </div>
-              </form>
-            </div>
-           
-          </div>
-        </div>
+{% block form %}
+<h2>Police registration</h2>
+<p class="lead">Not an officer? <a href="/register/">Create a user account</a>.</p>
+<form action="/police_reg/" method="post" enctype="multipart/form-data">
+  {% csrf_token %}
+  <div class="form-group">
+    <label for="name">Full name</label>
+    <input type="text" id="name" name="name" class="form-control" required>
+  </div>
+  <div class="form-row">
+    <div class="form-group">
+      <label for="email">Email</label>
+      <input type="email" id="email" name="email" class="form-control" required>
+    </div>
+    <div class="form-group">
+      <label for="phone">Phone number</label>
+      <input type="tel" id="phone" name="phone" class="form-control" maxlength="10" pattern="[0-9]{10}" title="10-digit phone number" required>
+    </div>
+  </div>
+  <div class="form-row">
+    <div class="form-group">
+      <label for="psw">Password</label>
+      <div class="input-icon">
+        <input type="password" id="psw" name="psw" class="form-control" autocomplete="new-password" required>
+        <button type="button" data-toggle-password="psw" aria-label="Show password"><i class="fa-regular fa-eye"></i></button>
       </div>
-      
+    </div>
+    <div class="form-group">
+      <label for="place">Station / place</label>
+      <input type="text" id="place" name="place" class="form-control" maxlength="20" required>
+    </div>
+  </div>
+  <div class="form-group">
+    <label for="idcard">ID card</label>
+    <input type="file" id="idcard" name="idcard" class="form-control" accept="image/*" required>
+    <p class="form-hint">Upload a photo of your police ID card.</p>
+  </div>
+  <button type="submit" class="btn btn-primary btn-block"><i class="fa-solid fa-id-badge"></i> Register</button>
+</form>
+<p class="form-foot">Already registered? <a href="/login/">Sign in</a></p>
 {% endblock %}

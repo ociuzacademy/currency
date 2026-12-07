@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}MoneyChecker{% endblock %} · Fake Currency Detection</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <link rel="stylesheet" href="/static/assets/css/app.css">
+  {% block head %}{% endblock %}
+</head>
+<body class="{% block body_class %}{% endblock %}">
+
+  <header class="navbar">
+    <div class="container">
+      <a class="brand" href="{% block home_url %}/{% endblock %}">
+        <span class="brand-mark"><i class="fa-solid fa-shield-halved"></i></span>
+        <span>MoneyChecker<small>Fake currency detection</small></span>
+        {% block role_tag %}{% endblock %}
+      </a>
+      <button class="nav-toggle" type="button" aria-label="Toggle navigation" aria-expanded="false" data-nav-toggle>
+        <i class="fa-solid fa-bars"></i>
+      </button>
+      <ul class="nav-links" data-nav>
+        {% block nav %}{% endblock %}
+      </ul>
+    </div>
+  </header>
+
+  {% block messages %}
+  {% if error or success or info %}
+  <div class="toast-stack" data-toasts>
+    {% if error %}<div class="alert alert-error" role="alert"><i class="fa-solid fa-circle-exclamation"></i><span>{{ error }}</span><button type="button" aria-label="Dismiss" data-dismiss>&times;</button></div>{% endif %}
+    {% if success %}<div class="alert alert-success" role="status"><i class="fa-solid fa-circle-check"></i><span>{{ success }}</span><button type="button" aria-label="Dismiss" data-dismiss>&times;</button></div>{% endif %}
+    {% if info %}<div class="alert alert-info" role="status"><i class="fa-solid fa-circle-info"></i><span>{{ info }}</span><button type="button" aria-label="Dismiss" data-dismiss>&times;</button></div>{% endif %}
+  </div>
+  {% endif %}
+  {% endblock %}
+
+  <main>
+    {% block main %}
+    <section class="page-head">
+      <div class="container">
+        {% block crumbs %}{% endblock %}
+        <h1>{% block page_title %}{% endblock %}</h1>
+        {% block page_subtitle %}{% endblock %}
+      </div>
+    </section>
+    <section class="page-body">
+      <div class="container">
+        {% block content %}{% endblock %}
+      </div>
+    </section>
+    {% endblock %}
+  </main>
+
+  {% block footer %}
+  <footer class="footer">
+    <div class="container">
+      <span>&copy; {% now "Y" %} MoneyChecker &middot; Fake Currency Detection &amp; Reporting System</span>
+      <span><i class="fa-solid fa-lock"></i> Detection results are advisory. Report suspected counterfeits to the police.</span>
+    </div>
+  </footer>
+  {% endblock %}
+
+  <script>
+    (function () {
+      var t = document.querySelector('[data-nav-toggle]');
+      var n = document.querySelector('[data-nav]');
+      if (t && n) t.addEventListener('click', function () {
+        var open = n.classList.toggle('open');
+        t.setAttribute('aria-expanded', open);
+      });
+      document.querySelectorAll('[data-dismiss]').forEach(function (b) {
+        b.addEventListener('click', function () { b.parentElement.remove(); });
+      });
+      var stack = document.querySelector('[data-toasts]');
+      if (stack) setTimeout(function () { stack.remove(); }, 6000);
+      document.querySelectorAll('[data-confirm]').forEach(function (a) {
+        a.addEventListener('click', function (e) {
+          if (!confirm(a.getAttribute('data-confirm'))) e.preventDefault();
+        });
+      });
+    })();
+  </script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>
